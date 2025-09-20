@@ -9,7 +9,6 @@ function StockDataGrid() {
     axios.get('http://localhost:5000/api/portfolio/stocks')
       .then(res => {
         setStocks(res.data.data);
-        console.log(res.data);
         setLoading(false);
       })
       .catch(err => {

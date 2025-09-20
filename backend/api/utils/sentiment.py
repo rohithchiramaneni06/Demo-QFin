@@ -8,6 +8,7 @@ model = AutoModelForSequenceClassification.from_pretrained("ProsusAI/finbert")
 
 def fetch_headlines_google(ticker, n=5):
     feed = feedparser.parse(f"https://news.google.com/rss/search?q={ticker}")
+    print("Titles")
     return [e.title for e in feed.entries[:n]]
 
 def score_text_finbert(text):
@@ -28,4 +29,6 @@ def aggregate_sentiment_for_tickers(tickers, n=5):
             scores[t] = float(np.mean(vals))
         else:
             scores[t] = 0.0
+    
+    print("Returning Sentiment")
     return scores, titles

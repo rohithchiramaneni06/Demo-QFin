@@ -28,7 +28,16 @@ function PortfolioAllocation() {
   const [allocation, setAllocation] = useState(initialAllocation || []);
   const [metrics, setMetrics] = useState(initialMetrics || {});
   const [monteCarloData, setMonteCarloData] = useState(initialSimulationData || null);
-  const [tableData, setTableData] = useState(initialTableData || null);
+  const [tableData, setTableData] = useState(() => {
+    try {
+      return typeof initialTableData === "string"
+        ? JSON.parse(initialTableData)
+        : initialTableData || [];
+    } catch {
+      return [];
+    }
+  });
+
   const [loading, setLoading] = useState(false);
   const [numAssets] = useState(initialNumAssets || 0);
   const [amount] = useState(initialAmount || 0);
@@ -75,15 +84,15 @@ function PortfolioAllocation() {
 
       const tableResponse = await portfolioService.getTableData(weights, amount, time);
       setTableData(tableResponse.data.data);
+      console.log(tableData)
 
-      const simulationresponse = await portfolioService.simulatePortfolio(
-        riskLevel / 100,
+      const simulationResponse = await portfolioService.simulatePortfolio(
+        weights,
         amount,
-        time,
-        numAssets
+        time
       );
-      if (simulationresponse.data.success) {
-        setMonteCarloData(simulationresponse.data.data);
+      if (simulationResponse.data.success) {
+        setMonteCarloData(simulationResponse.data.data);
       }
     } catch (error) {
       console.error('Error updating portfolio:', error);
@@ -197,9 +206,8 @@ function PortfolioAllocation() {
                     {tableData.map((a, idx) => (
                       <tr
                         key={idx}
-                        className={`${
-                          idx % 2 === 0 ? "bg-gray-900" : "bg-gray-800"
-                        } hover:bg-gray-700 transition`}
+                        className={`${idx % 2 === 0 ? "bg-gray-900" : "bg-gray-800"
+                          } hover:bg-gray-700 transition`}
                       >
                         <td className="px-6 py-3 border-b border-gray-700 font-medium text-gray-200">
                           {a.Company}
@@ -208,10 +216,10 @@ function PortfolioAllocation() {
                           {a.Market_Cap >= 1e12
                             ? `$${(a.Market_Cap / 1e12).toFixed(2)}T`
                             : a.Market_Cap >= 1e9
-                            ? `$${(a.Market_Cap / 1e9).toFixed(2)}B`
-                            : a.Market_Cap >= 1e6
-                            ? `$${(a.Market_Cap / 1e6).toFixed(2)}M`
-                            : `$${a.Market_Cap.toFixed(0)}`}
+                              ? `$${(a.Market_Cap / 1e9).toFixed(2)}B`
+                              : a.Market_Cap >= 1e6
+                                ? `$${(a.Market_Cap / 1e6).toFixed(2)}M`
+                                : `$${a.Market_Cap.toFixed(0)}`}
                         </td>
                         <td className="px-6 py-3 border-b border-gray-700 text-green-400 font-medium">
                           {a.Returns.toFixed(2)}%
