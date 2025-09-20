@@ -1,0 +1,18 @@
+flask
+flask-cors
+flask-jwt-extended
+numpy
+pandas
+scipy
+yfinance
+python-dotenv
+feedparser 
+transformers 
+torch 
+scipy
+
+# Quantum optimization packages (optional)
+qiskit==1.2.4
+qiskit-aer==0.17.0
+qiskit-optimization==0.7.0
+qiskit-algorithms==0.3.1
